@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pranjal Enterprises - Visitor Entry &amp; Lucky Draw</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#DC2626',
+                            darkred: '#B91C1C',
+                            charcoal: '#18181B',
+                            slate: '#27272A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F4F5;
+            color: #18181B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1aa;
+        }
+        /* Winner spotlight animation */
+        @keyframes winnerPop {
+            0% { transform: scale(0.85); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-winner {
+            animation: winnerPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-100 selection:text-red-700">
+
+    <!-- Header / Branding -->
+    <header class="bg-brand-charcoal text-white shadow-lg sticky top-0 z-30 border-b-4 border-brand-red">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-brand-red flex items-center justify-center shadow-md shrink-0">
+                        <span class="text-white font-extrabold text-xl tracking-tight">PE</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-widest text-red-400">Pranjal Enterprises</div>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight text-white">
+                            Visitor Entry &amp; Lucky Draw Form
+                        </h1>
+                        <p class="text-xs sm:text-sm text-zinc-300 mt-0.5">
+                            Customer Visit Registration &amp; Lucky Draw Portal
+                        </p>
+                    </div>
+                </div>
+                <!-- Tab Toggle Navigation -->
+                <div class="flex bg-zinc-800 p-1 rounded-xl self-start sm:self-center w-full sm:w-auto">
+                    <button id="tab-form-btn" onclick="switchTab('form')"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-brand-red text-white shadow-sm">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>Registration Form</span>
+                    </button>
+                    <button id="tab-records-btn" onclick="switchTab('records')"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-zinc-300 hover:text-white">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Entries Dashboard</span>
+                        <span id="nav-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-zinc-700 text-zinc-100">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- SECTION 1: REGISTRATION FORM -->
+        <section id="section-form" class="fade-in max-w-3xl mx-auto">
+            <!-- Welcoming Banner -->
+            <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-5 sm:p-6 mb-6 flex items-start gap-4">
+                <div class="p-2.5 bg-red-50 text-brand-red rounded-xl shrink-0">
+                    <i data-lucide="gift" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-brand-charcoal">
+                        Welcome to Pranjal Enterprises!
+                    </h2>
+                    <p class="text-sm text-zinc-600 mt-1 leading-relaxed">
+                        Thank you for visiting us. Please fill in your details accurately below to register your visit and enter our exclusive <strong class="text-brand-red">Lucky Draw</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <form id="visitor-form" class="bg-white rounded-2xl shadow-md border border-zinc-200 overflow-hidden">
+                <div class="bg-zinc-50 border-b border-zinc-200 px-5 sm:px-8 py-4 flex items-center justify-between">
+                    <span class="text-sm font-bold text-brand-charcoal flex items-center gap-2">
+                        <i data-lucide="clipboard-edit" class="w-4 h-4 text-brand-red"></i>
+                        Visitor Details
+                    </span>
+                    <span class="text-xs text-zinc-500"><span class="text-red-600 font-bold">*</span> Required fields</span>
+                </div>
+
+                <div class="p-5 sm:p-8 space-y-5">
+                    <!-- 1. Full Name -->
+                    <div>
+                        <label for="fullName" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                            Full Name <span class="text-red-600">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" required
+                            placeholder="e.g., Rahul Patil"
+                            class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                    </div>
+
+                    <!-- 2. Mobile & 3. City Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="mobile" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                                Mobile / WhatsApp Number <span class="text-red-600">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm font-medium">+91</span>
+                                <input type="tel" id="mobile" name="mobile" required pattern="[0-9]{10}" maxlength="10"
+                                    placeholder="9876543210"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                                    class="w-full pl-12 pr-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="city" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                                City / Area
+                            </label>
+                            <input type="text" id="city" name="city"
+                                placeholder="e.g., Kothrud, Pune"
+                                class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- 4. Date of Visit & 5. Purpose of Visit Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="visitDate" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                                Date of Visit <span class="text-red-600">*</span>
+                            </label>
+                            <input type="date" id="visitDate" name="visitDate" required
+                                class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                        </div>
+                        <div>
+                            <label for="purpose" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                                Purpose of Visit
+                            </label>
+                            <select id="purpose" name="purpose"
+                                class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                                <option value="General Inquiry">General Inquiry</option>
+                                <option value="Product/Service Demo">Product/Service Demo</option>
+                                <option value="Purchased">Purchased</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 6. Interested In -->
+                    <div>
+                        <label for="interestedIn" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                            Interested In (Product / Service)
+                        </label>
+                        <input type="text" id="interestedIn" name="interestedIn"
+                            placeholder="e.g., Home Appliances, Furniture, or Other Services"
+                            class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                    </div>
+
+                    <!-- 7. How did you hear about us? -->
+                    <div>
+                        <label for="source" class="block text-sm font-semibold text-zinc-800 mb-1.5">
+                            How did you hear about us?
+                        </label>
+                        <select id="source" name="source"
+                            class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                            <option value="WhatsApp / Social Media">WhatsApp / Social Media</option>
+                            <option value="Reference">Reference</option>
+                            <option value="Banner / Pamphlet">Banner / Pamphlet</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- 8. Lucky Draw Token Number -->
+                    <div class="bg-red-50/70 border border-red-200 rounded-xl p-4 sm:p-5">
+                        <label for="tokenNo" class="block text-sm font-bold text-red-900 mb-1.5">
+                            Lucky Draw Token No. <span class="text-red-600">*</span>
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="tokenNo" name="tokenNo" required
+                                placeholder="e.g., PE-1001"
+                                class="flex-1 px-4 py-3 rounded-xl border border-red-300 bg-white text-zinc-900 font-bold tracking-wide uppercase placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition">
+                            <button type="button" onclick="generateToken()"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-charcoal hover:bg-zinc-800 text-white text-sm font-semibold transition shadow-sm active:scale-95 shrink-0">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-red-400"></i>
+                                Auto-Generate Token
+                            </button>
+                        </div>
+                        <p class="text-xs text-red-800/80 mt-2">
+                            Don't have a coupon? Click 'Auto-Generate Token' to assign the next available token number.
+                        </p>
+                    </div>
+
+                    <!-- 9. Follow-up Permission -->
+                    <div class="pt-1">
+                        <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition">
+                            <input type="checkbox" id="followUp" name="followUp" checked
+                                class="mt-1 w-5 h-5 rounded border-zinc-300 text-brand-red focus:ring-red-500 accent-red-600 shrink-0">
+                            <span class="text-sm text-zinc-700 leading-snug">
+                                Yes, I would like to receive updates and new offers from <strong>Pranjal Enterprises</strong> on WhatsApp.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="submit"
+                            class="w-full flex items-center justify-center gap-2.5 bg-brand-red hover:bg-brand-darkred text-white font-bold text-base py-4 px-6 rounded-xl shadow-lg shadow-red-600/20 transition transform active:scale-[0.99]">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>Submit Entry</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- SECTION 2: ENTRIES DASHBOARD -->
+        <section id="section-records" class="hidden fade-in space-y-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-zinc-200 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-zinc-900 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold text-zinc-500 uppercase tracking-wide">Total Visitors</div>
+                        <div id="stat-total-visitors" class="text-2xl font-extrabold text-brand-charcoal mt-0.5">0</div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-zinc-200 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="ticket" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold text-zinc-500 uppercase tracking-wide">Lucky Draw Entries</div>
+                        <div id="stat-total-tokens" class="text-2xl font-extrabold text-brand-red mt-0.5">0</div>
+                    </div>
+                </div>
+                <div class="bg-brand-charcoal rounded-2xl p-5 shadow-sm border border-zinc-800 flex flex-col justify-center">
+                    <button onclick="pickLuckyWinner()"
+                        class="w-full h-full flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-darkred text-white font-bold py-3 px-4 rounded-xl transition shadow-md active:scale-95">
+                        <i data-lucide="trophy" class="w-5 h-5 text-yellow-300"></i>
+                        <span>Pick Lucky Draw Winner</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Bar & Search -->
+            <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="renderTable()"
+                        placeholder="Search by name, mobile, city, or token..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="exportToCSV()"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download CSV / Excel</span>
+                    </button>
+                    <button onclick="openClearConfirmModal()"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-200 text-sm font-semibold transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Clear All Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Entries Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Token No.</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Full Name</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Mobile</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Date</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Purpose</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">City</th>
+                                <th class="px-4 py-3.5 font-semibold text-center whitespace-nowrap">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="entries-table-body" class="divide-y divide-zinc-200 text-sm">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-14 px-4 text-center">
+                    <div class="w-14 h-14 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-3 text-zinc-400">
+                        <i data-lucide="inbox" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-zinc-700">No Entries Found</h3>
+                    <p class="text-sm text-zinc-500 mt-1">Go to the 'Registration Form' tab to add a new visitor.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-zinc-200 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+            <span>&copy; <span id="current-year"></span> <strong class="text-brand-charcoal">Pranjal Enterprises</strong>. All rights reserved.</span>
+            <span>Data is securely stored locally in your browser (Local Storage).</span>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: Submission Success Confirmation -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-winner border border-zinc-200">
+            <div class="bg-brand-charcoal p-6 text-center text-white relative">
+                <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg ring-4 ring-green-500/20">
+                    <i data-lucide="check" class="w-9 h-9 text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold">Registration Successful!</h3>
+                <p class="text-sm text-zinc-300 mt-1">Your entry has been recorded</p>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <p class="text-sm text-zinc-600">
+                    Thank you, <strong id="modal-visitor-name" class="text-brand-charcoal text-base"></strong>!<br>
+                    Your details have been saved successfully.
+                </p>
+                <div class="bg-red-50 border-2 border-dashed border-red-300 rounded-xl p-4">
+                    <div class="text-xs font-semibold text-red-700 uppercase tracking-wider">Your Lucky Draw Token Number</div>
+                    <div id="modal-token-no" class="text-3xl font-extrabold text-brand-red tracking-wider mt-1">PE-1001</div>
+                </div>
+                <button onclick="closeSuccessModal()"
+                    class="w-full py-3 px-5 rounded-xl bg-brand-charcoal hover:bg-zinc-800 text-white font-bold text-sm transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Lucky Draw Winner Picker -->
+    <div id="winner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-winner border-4 border-red-600">
+            <div class="bg-gradient-to-br from-brand-red to-red-800 p-7 text-center text-white relative">
+                <div class="w-20 h-20 bg-white/15 rounded-full flex items-center justify-center mx-auto mb-3 ring-4 ring-yellow-300/60">
+                    <i data-lucide="trophy" class="w-10 h-10 text-yellow-300"></i>
+                </div>
+                <div class="text-xs font-bold uppercase tracking-widest text-yellow-200">Pranjal Enterprises</div>
+                <h3 class="text-2xl font-extrabold mt-1">🎉 Lucky Draw Winner! 🎉</h3>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <div id="winner-rolling-state" class="hidden py-4">
+                    <div class="text-sm font-semibold text-zinc-500 animate-pulse">Selecting a random winner...</div>
+                    <div id="rolling-token" class="text-3xl font-extrabold text-brand-red mt-2">PE-XXXX</div>
+                </div>
+                <div id="winner-result-state" class="space-y-3">
+                    <div>
+                        <div class="text-xs font-semibold text-zinc-500 uppercase">Congratulations</div>
+                        <div id="winner-name" class="text-2xl font-extrabold text-brand-charcoal mt-0.5">-</div>
+                    </div>
+                    <div class="inline-block bg-zinc-900 text-white px-6 py-2.5 rounded-xl shadow-md">
+                        <span class="text-xs text-zinc-400 block uppercase tracking-wider">Token Number</span>
+                        <span id="winner-token" class="text-2xl font-extrabold text-yellow-400 tracking-wider">-</span>
+                    </div>
+                    <div id="winner-meta" class="text-sm text-zinc-600 pt-1"></div>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button onclick="pickLuckyWinner()"
+                        class="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">
+                        Pick Again
+                    </button>
+                    <button onclick="closeWinnerModal()"
+                        class="flex-1 py-3 px-4 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-bold text-sm transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Clear All Data Confirmation -->
+    <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center gap-3 text-red-600">
+                <div class="p-2 bg-red-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-charcoal">Clear All Data?</h3>
+            </div>
+            <p class="text-sm text-zinc-600 leading-relaxed">
+                Are you sure you want to permanently delete all saved visitor entries? This action cannot be undone.
+            </p>
+            <div class="flex gap-3 pt-1">
+                <button onclick="closeClearConfirmModal()"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold text-sm transition">
+                    Cancel
+                </button>
+                <button onclick="confirmClearAllData()"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-brand-red hover:bg-brand-darkred text-white font-semibold text-sm transition">
+                    Yes, Delete All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-brand-charcoal text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl items-center gap-2 border-l-4 border-brand-red">
+        <i data-lucide="info" class="w-4 h-4 text-red-400"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pranjal_enterprises_visitors_v1';
+
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            setTodayDate();
+            updateDashboard();
+        });
+
+        // Helper: Set today's date as default
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('visitDate').value = today;
+        }
+
+        // Helper: Load entries from localStorage
+        function getEntries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Error reading localStorage:', e);
+                return [];
+            }
+        }
+
+        // Helper: Save entries to localStorage
+        function saveEntries(entries) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (e) {
+                showToast('Error saving data to local storage.');
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            const formSection = document.getElementById('section-form');
+            const recordsSection = document.getElementById('section-records');
+            const formBtn = document.getElementById('tab-form-btn');
+            const recordsBtn = document.getElementById('tab-records-btn');
+
+            if (tab === 'form') {
+                formSection.classList.remove('hidden');
+                recordsSection.classList.add('hidden');
+                formBtn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-brand-red text-white shadow-sm';
+                recordsBtn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-zinc-300 hover:text-white';
+            } else {
+                formSection.classList.add('hidden');
+                recordsSection.classList.remove('hidden');
+                recordsBtn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-brand-red text-white shadow-sm';
+                formBtn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-zinc-300 hover:text-white';
+                updateDashboard();
+            }
+        }
+
+        // Auto-generate Token (e.g., PE-1001, PE-1002...)
+        function generateToken() {
+            const entries = getEntries();
+            let maxNum = 1000;
+            entries.forEach(entry => {
+                const match = String(entry.tokenNo || '').match(/^PE-(\d+)$/i);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > maxNum) maxNum = num;
+                }
+            });
+            const nextToken = `PE-${maxNum + 1}`;
+            document.getElementById('tokenNo').value = nextToken;
+            showToast(`New token generated: ${nextToken}`);
+        }
+
+        // Form Submission Handler
+        document.getElementById('visitor-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const visitDate = document.getElementById('visitDate').value;
+            const purpose = document.getElementById('purpose').value;
+            const interestedIn = document.getElementById('interestedIn').value.trim();
+            const source = document.getElementById('source').value;
+            const tokenNo = document.getElementById('tokenNo').value.trim().toUpperCase();
+            const followUp = document.getElementById('followUp').checked;
+
+            if (!fullName || mobile.length !== 10 || !visitDate || !tokenNo) {
+                showToast('Please fill in all required fields accurately.');
+                return;
+            }
+
+            const entries = getEntries();
+
+            // Check duplicate token warning
+            const isDuplicate = entries.some(item => item.tokenNo.toUpperCase() === tokenNo);
+            if (isDuplicate) {
+                showToast('This token number already exists. Please use a different token.');
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now().toString(),
+                fullName,
+                mobile,
+                city: city || '-',
+                visitDate,
+                purpose,
+                interestedIn: interestedIn || '-',
+                source,
+                tokenNo,
+                followUp: followUp ? 'Yes' : 'No',
+                createdAt: new Date().toISOString()
+            };
+
+            entries.unshift(newEntry);
+            saveEntries(entries);
+
+            // Show Success Modal
+            document.getElementById('modal-visitor-name').textContent = fullName;
+            document.getElementById('modal-token-no').textContent = tokenNo;
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Reset Form & update counts
+            this.reset();
+            setTodayDate();
+            document.getElementById('followUp').checked = true;
+            updateDashboard();
+        });
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Update Dashboard Counts & Table
+        function updateDashboard() {
+            const entries = getEntries();
+            document.getElementById('stat-total-visitors').textContent = entries.length;
+            document.getElementById('stat-total-tokens').textContent = entries.length;
+            document.getElementById('nav-count-badge').textContent = entries.length;
+            renderTable();
+        }
+
+        // Render searchable table
+        function renderTable() {
+            const entries = getEntries();
+            const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const tbody = document.getElementById('entries-table-body');
+            const emptyState = document.getElementById('empty-state');
+
+            const filtered = entries.filter(item =>
+                item.fullName.toLowerCase().includes(query) ||
+                item.mobile.toLowerCase().includes(query) ||
+                item.tokenNo.toLowerCase().includes(query) ||
+                item.city.toLowerCase().includes(query)
+            );
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-red-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-red-100 text-red-700 font-bold text-xs tracking-wide">
+                            ${escapeHTML(item.tokenNo)}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3.5 font-semibold text-zinc-900 whitespace-nowrap">${escapeHTML(item.fullName)}</td>
+                    <td class="px-4 py-3.5 text-zinc-700 whitespace-nowrap">
+                        <a href="tel:${escapeHTML(item.mobile)}" class="hover:text-brand-red underline-offset-2 hover:underline">
+                            ${escapeHTML(item.mobile)}
+                        </a>
+                    </td>
+                    <td class="px-4 py-3.5 text-zinc-600 whitespace-nowrap">${escapeHTML(item.visitDate || '-')}</td>
+                    <td class="px-4 py-3.5 text-zinc-700 max-w-xs truncate" title="${escapeHTML(item.purpose)}">${escapeHTML(item.purpose)}</td>
+                    <td class="px-4 py-3.5 text-zinc-600 whitespace-nowrap">${escapeHTML(item.city)}</td>
+                    <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                        <button onclick="deleteEntry('${item.id}')" title="Delete Entry"
+                            class="p-2 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // Delete a single entry
+        function deleteEntry(id) {
+            const entries = getEntries().filter(item => item.id !== id);
+            saveEntries(entries);
+            updateDashboard();
+            showToast('Entry deleted successfully.');
+        }
+
+        // Clear All Data Modal Handlers
+        function openClearConfirmModal() {
+            if (getEntries().length === 0) {
+                showToast('There is no data to clear.');
+                return;
+            }
+            const modal = document.getElementById('clear-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearConfirmModal() {
+            const modal = document.getElementById('clear-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearAllData() {
+            saveEntries([]);
+            closeClearConfirmModal();
+            updateDashboard();
+            showToast('All entries have been cleared.');
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const entries = getEntries();
+            if (entries.length === 0) {
+                showToast('There is no data to export.');
+                return;
+            }
+
+            const headers = [
+                'Token No.',
+                'Full Name',
+                'Mobile Number',
+                'City / Area',
+                'Date of Visit',
+                'Purpose of Visit',
+                'Interested In',
+                'Source',
+                'WhatsApp Follow-up'
+            ];
+
+            const rows = entries.map(e => [
+                e.tokenNo,
+                e.fullName,
+                e.mobile,
+                e.city,
+                e.visitDate,
+                e.purpose,
+                e.interestedIn,
+                e.source,
+                e.followUp
+            ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `Pranjal_Enterprises_Visitors_${dateStr}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV file downloaded successfully!');
+        }
+
+        // Fun Lucky Draw Winner Picker
+        let winnerInterval = null;
+        function pickLuckyWinner() {
+            const entries = getEntries();
+            if (entries.length === 0) {
+                showToast('At least 1 entry is required to pick a lucky draw winner.');
+                return;
+            }
+
+            const modal = document.getElementById('winner-modal');
+            const rollingState = document.getElementById('winner-rolling-state');
+            const resultState = document.getElementById('winner-result-state');
+            const rollingToken = document.getElementById('rolling-token');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            rollingState.classList.remove('hidden');
+            resultState.classList.add('hidden');
+
+            if (winnerInterval) clearInterval(winnerInterval);
+
+            let ticks = 0;
+            winnerInterval = setInterval(() => {
+                const rand = entries[Math.floor(Math.random() * entries.length)];
+                rollingToken.textContent = rand.tokenNo;
+                ticks++;
+                if (ticks >= 14) {
+                    clearInterval(winnerInterval);
+                    const winner = entries[Math.floor(Math.random() * entries.length)];
+                    document.getElementById('winner-name').textContent = winner.fullName;
+                    document.getElementById('winner-token').textContent = winner.tokenNo;
+                    document.getElementById('winner-meta').textContent = `${winner.mobile} • ${winner.city}`;
+                    rollingState.classList.add('hidden');
+                    resultState.classList.remove('hidden');
+                }
+            }, 85);
+        }
+
+        function closeWinnerModal() {
+            if (winnerInterval) clearInterval(winnerInterval);
+            const modal = document.getElementById('winner-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Helper: Toast Notification
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Helper: Escape HTML for safe table rendering
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[s]);
+        }
+    </script>
+</body>
+</html>
